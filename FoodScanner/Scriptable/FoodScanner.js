@@ -1,4 +1,4 @@
-// FoodScanner 0.3.1
+// FoodScanner 0.3.2
 const fm=FileManager.local(), path=fm.joinPath(fm.documentsDirectory(),"foodscanner-data.json");
 let db=fm.fileExists(path)?JSON.parse(fm.readString(path)):{products:{},meals:[],queue:[]};
 function save(){fm.writeString(path,JSON.stringify(db))}
@@ -15,10 +15,20 @@ async function dashboard(){
  const w=new WebView();
  await w.loadHTML(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>
  :root{color-scheme:light dark}body{font:17px -apple-system,sans-serif;margin:24px;background:Canvas;color:CanvasText}h1{font-size:30px;letter-spacing:-1px;margin:12px 0}small{color:GrayText}button{font:inherit;width:100%;padding:16px;border:1px solid GrayText;border-radius:12px;background:Canvas;color:CanvasText;text-align:left;margin:5px 0}button.primary{background:#176b52;color:white;border:0;font-weight:600}section{border:1px solid GrayText;border-radius:14px;padding:18px;margin:18px 0}strong{font-size:34px}p{margin:8px 0}.entry{padding:12px 0;border-bottom:1px solid #8884}</style>
- <small>FOOD SCANNER / 0.3.1</small><h1>Дневник питания</h1><section><small>Сегодня</small><p><strong>${total("kcal")}</strong> ккал</p><small>Б ${total("protein")} г · Ж ${total("fat")} г · У ${total("carbs")} г</small></section>
- <button class="primary" onclick="go('scan')">Сканировать штрихкод →</button><button onclick="go('photo')">Камера · фото этикетки</button><button onclick="go('manual')">Добавить вручную</button><button onclick="go('settings')">Настройки Google Sheets</button><button onclick="go('sync')">Синхронизация · ${db.queue.length} в очереди</button><h2>История</h2>${db.meals.slice(-30).reverse().map(m=>'<div class="entry">'+esc(m.name)+'<br><small>'+esc(m.grams)+' г · '+Number(m.kcal).toFixed(0)+' ккал · '+esc(new Date(m.date).toLocaleDateString())+'</small></div>').join("")||"<small>Пока нет записей</small>"}<script>function go(x){window.choice=x;document.querySelectorAll('button').forEach(b=>b.disabled=true);document.body.insertAdjacentHTML('afterbegin','<p>Нажмите «Готово» для продолжения.</p>');if(window.done)window.done(x)}</script>`);
+ <small>FOOD SCANNER / 0.3.2</small><h1>Дневник питания</h1><section><small>Сегодня</small><p><strong>${total("kcal")}</strong> ккал</p><small>Б ${total("protein")} г · Ж ${total("fat")} г · У ${total("carbs")} г</small></section>
+ <button class="primary" onclick="go('scan')">Сканировать штрихкод →</button><button onclick="go('photo')">Камера · фото этикетки</button><button onclick="go('manual')">Добавить вручную</button><button onclick="go('settings')">Настройки Google Sheets</button><button onclick="go('sync')">Синхронизация · ${db.queue.length} в очереди</button><h2>История</h2>${db.meals.slice(-30).reverse().map(m=>'<div class="entry">'+esc(m.name)+'<br><small>'+esc(m.grams)+' г · '+Number(m.kcal).toFixed(0)+' ккал · '+esc(new Date(m.date).toLocaleDateString())+'</small></div>').join("")||"<small>Пока нет записей</small>"}<script>function go(x){location.href="foodscanner://"+x}</script>`);
+ let action="";
+ w.shouldAllowRequest=req=>{
+ const url=req.url;
+ if(url.startsWith("foodscanner://")){
+ action=url.slice("foodscanner://".length).replace(/\/$/,"");
+ if(action==="scan"){Safari.open("shortcuts://run-shortcut?name="+encodeURIComponent("FoodScanner Scan"));action="";}
+ else {w.evaluateJavaScript("document.body.insertAdjacentHTML('afterbegin','<p>Закройте экран крестиком для продолжения.</p>'); true").catch(()=>{});}
+ return false;
+ }
+ return true;
+ };
  await w.present(true);
- let action=await w.evaluateJavaScript("String(window.choice || '')");
  if(!action)return;
  if(action==="scan"){Safari.open("shortcuts://run-shortcut?name="+encodeURIComponent("FoodScanner Scan"));return}
  if(action==="photo"){let photo=await Photos.fromCamera();if(photo){let dir=fm.joinPath(fm.documentsDirectory(),"FoodScannerPhotos");if(!fm.fileExists(dir))fm.createDirectory(dir);fm.writeImage(fm.joinPath(dir,UUID.string()+".jpg"),photo);await add("")}}
@@ -26,4 +36,5 @@ async function dashboard(){
  if(action==="settings"){let v=await ask("Google Apps Script",[["URL",Keychain.contains("fs_url")?Keychain.get("fs_url"):""],["Секретный ключ",""]]);if(v&&v[0].startsWith("https://script.google.com/")&&v[1]){Keychain.set("fs_url",v[0]);Keychain.set("fs_key",v[1])}}
  if(action==="sync")await sync();
 }
-try{let raw=args.shortcutParameter;if(typeof raw==="string"&&raw.trim())await add(raw);else await dashboard()}catch(e){let a=new Alert();a.title="Ошибка";a.message=String(e);a.addAction("OK");await a.presentAlert()}Script.complete();
+async function menu(){while(true){let a=new Alert();a.title="Food Scanner";let today=db.meals.filter(m=>new Date(m.date).toDateString()===new Date().toDateString());a.message="Сегодня: "+today.reduce((s,m)=>s+m.kcal,0).toFixed(0)+" ккал · записей "+today.length;a.addAction("Сканировать штрихкод");a.addAction("Камера — фото этикетки");a.addAction("Добавить вручную");a.addAction("Дневник и история");a.addAction("Настройки Google Sheets");a.addAction("Синхронизация");a.addCancelAction("Закрыть");let i=await a.presentSheet();if(i<0)return;if(i===0){Safari.open("shortcuts://run-shortcut?name="+encodeURIComponent("FoodScanner Scan"));return}if(i===1){let photo=await Photos.fromCamera();if(photo){let dir=fm.joinPath(fm.documentsDirectory(),"FoodScannerPhotos");if(!fm.fileExists(dir))fm.createDirectory(dir);fm.writeImage(fm.joinPath(dir,UUID.string()+".jpg"),photo);await add("")}}if(i===2){let v=await ask("Штрихкод",[["Код (можно пустой)",""]]);if(v)await add(v[0])}if(i===3)await dashboard();if(i===4){let v=await ask("Google Apps Script",[["URL",Keychain.contains("fs_url")?Keychain.get("fs_url"):""],["Секретный ключ",""]]);if(v&&v[0].startsWith("https://script.google.com/")&&v[1]){Keychain.set("fs_url",v[0]);Keychain.set("fs_key",v[1])}}if(i===5){await sync();let b=new Alert();b.title="Очередь: "+db.queue.length;b.addAction("OK");await b.presentAlert()}}}
+try{let raw=args.shortcutParameter;if(typeof raw==="string"&&raw.trim())await add(raw);else await menu()}catch(e){let a=new Alert();a.title="Ошибка";a.message=String(e);a.addAction("OK");await a.presentAlert()}Script.complete();
