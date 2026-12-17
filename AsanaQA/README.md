@@ -1,0 +1,2 @@
+# Asana QA Monitor v0.1
+Create a Scriptable script named AsanaQA and paste AsanaQA.js, or install using a Scriptable Request to the raw GitHub URL and FileManager.iCloud(). Enter your personal access token, select workspace, project and section, repeat for additional sections, then refresh. Add a Scriptable widget and select AsanaQA. Tokens are stored in Keychain, task cache locally. Widget refresh timing is controlled by iOS. Team filters and notifications are not implemented yet. Not tested on a physical iPhone.
