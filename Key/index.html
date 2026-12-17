@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfbf9">
+  <meta name="description" content="Демомагазин ключей Mann Co. для Team Fortress 2. Рассчитайте покупку или продажу в USDT.">
+  <title>Key — ключи Mann Co. за USDT</title>
+  <link rel="icon" type="image/webp" href="./mann-co-key.webp">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./telegram.js"></script>
+  <script defer src="./shop.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="frame masthead-inner">
+      <div class="wordmark" aria-label="Key" lang="en">
+        <span class="brand-mark" aria-hidden="true"><i></i></span>
+        <span aria-hidden="true">Key</span>
+      </div>
+      <span class="demo"><i aria-hidden="true"></i>Деморежим</span>
+    </div>
+  </header>
+
+  <main class="frame market">
+    <section class="product" aria-labelledby="product-name">
+      <div class="product-heading">
+        <p class="game" lang="en">Team Fortress 2</p>
+        <h1 id="product-name">Ключ <span lang="en">Mann Co.</span></h1>
+      </div>
+      <div class="product-stage">
+        <img class="product-image" src="./mann-co-key.webp" width="600" height="400" alt="" fetchpriority="high">
+      </div>
+      <a class="item-link" href="https://steamcommunity.com/market/listings/440/Mann%20Co.%20Supply%20Crate%20Key" target="_blank" rel="noopener noreferrer" aria-label="Mann Co. Supply Crate Key на торговой площадке Steam, в новой вкладке">
+        <span lang="en">Mann Co. Supply Crate Key</span><span class="external-icon" aria-hidden="true"></span>
+      </a>
+    </section>
+
+    <form class="trade" id="trade-form" novalidate aria-label="Расчёт сделки">
+      <fieldset class="quote-group">
+        <legend>Цена за ключ</legend>
+        <div class="quote-options">
+          <label class="quote">
+            <input type="radio" name="side" value="buy" data-cents="185" checked>
+            <span class="quote-face">
+              <span class="quote-heading">Купить<span class="radio-mark" aria-hidden="true"></span></span>
+              <span class="quote-price"><span data-price>—</span> <small>USDT</small></span>
+            </span>
+          </label>
+          <label class="quote">
+            <input type="radio" name="side" value="sell" data-cents="172">
+            <span class="quote-face">
+              <span class="quote-heading">Продать<span class="radio-mark" aria-hidden="true"></span></span>
+              <span class="quote-price"><span data-price>—</span> <small>USDT</small></span>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="quantity">
+        <div class="label-row">
+          <label for="quantity">Количество ключей</label>
+          <span id="quantity-range"></span>
+        </div>
+        <div class="stepper">
+          <button type="button" class="step" id="decrease" aria-label="Уменьшить количество" disabled><i class="minus" aria-hidden="true"></i></button>
+          <input id="quantity" name="quantity" inputmode="numeric" type="text" autocomplete="off" enterkeyhint="done" value="1" data-limit="100" aria-describedby="quantity-range quantity-error">
+          <button type="button" class="step" id="increase" aria-label="Увеличить количество"><i class="plus" aria-hidden="true"></i></button>
+        </div>
+        <p class="quantity-error" id="quantity-error" aria-live="polite"></p>
+        <div class="presets" role="group" aria-label="Быстрый выбор количества">
+          <button type="button" data-count="1">1 шт.</button>
+          <button type="button" data-count="5">5 шт.</button>
+          <button type="button" data-count="10">10 шт.</button>
+          <button type="button" data-count="25">25 шт.</button>
+        </div>
+      </div>
+
+      <div class="settlement">
+        <div class="total" aria-live="polite" aria-atomic="true">
+          <span id="total-label">Вы заплатите</span>
+          <span class="total-price"><strong id="total">—</strong> <span>USDT</span></span>
+        </div>
+        <button class="primary" id="review" type="submit" disabled>Купить</button>
+      </div>
+      <noscript>Включите JavaScript для расчёта суммы.</noscript>
+    </form>
+  </main>
+
+  <dialog id="order" aria-labelledby="order-title" aria-describedby="order-note">
+    <div class="sheet">
+      <button class="close" type="button" id="close-order" aria-label="Закрыть"><i aria-hidden="true"></i></button>
+      <span class="success-mark" id="success-mark" hidden aria-hidden="true"></span>
+      <h2 id="order-title" tabindex="-1"></h2>
+      <p class="order-note" id="order-note"></p>
+      <dl class="receipt">
+        <div><dt>Ключ Mann Co.</dt><dd id="receipt-count"></dd></div>
+        <div><dt>Цена за ключ</dt><dd id="receipt-rate"></dd></div>
+        <div class="receipt-total"><dt id="receipt-label"></dt><dd id="receipt-total"></dd></div>
+      </dl>
+      <button type="button" class="primary" id="order-action"></button>
+    </div>
+  </dialog>
+</body>
+</html>
